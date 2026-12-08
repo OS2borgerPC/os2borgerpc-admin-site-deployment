@@ -5,6 +5,15 @@ networks:
     driver: bridge
     internal: false
 services:
+  admin-media-init:
+    image: alpine:3.20
+    volumes:
+      - admin-media:/media
+    command:
+      - sh
+      - -c
+      - mkdir -p /media/script_uploads && chown -R 1000:1000 /media
+
   os2borgerpc-admin:
     image: ghcr.io/os2borgerpc/os2borgerpc-admin-site:${VERSION}
     restart: unless-stopped
@@ -37,7 +46,10 @@ services:
     volumes:
       - admin-media:/media
     depends_on:
-      - db
+      db:
+        condition: service_started
+      admin-media-init:
+        condition: service_completed_successfully
     ports:
       - 9999:9999
       - 8080:8080
